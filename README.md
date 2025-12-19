@@ -116,7 +116,7 @@ If Legal updates the required text for the "Proprietary" or "Inspection Only" li
 `src/lib/templates/proprietaryLicense.ts`
 
 ### Changing Contact Info
-University contact emails (e.g., `advantage@osu.edu`) are stored in `src/config/constants.ts`.
+University contact emails  are stored in `src/config/constants.ts`.
 
 ---
 
