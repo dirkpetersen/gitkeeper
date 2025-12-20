@@ -5,6 +5,7 @@ import { policyMachine } from '@/machines/policyMachine'
 import {
   WelcomeStep,
   RoleSelectionStep,
+  ContactStep,
   DataClassificationStep,
   HardStopStep,
   IntentCheckStep,
@@ -144,6 +145,14 @@ export function Wizard() {
             <RoleSelectionStep
               onSelectEmployee={() => send({ type: 'SELECT_EMPLOYEE' })}
               onSelectStudent={() => send({ type: 'SELECT_STUDENT' })}
+              onSelectUnsure={() => send({ type: 'SELECT_UNSURE' })}
+              onBack={() => send({ type: 'BACK' })}
+            />
+          )}
+
+          {/* Contact Help */}
+          {currentState === 'contact_help' && (
+            <ContactStep
               onBack={() => send({ type: 'BACK' })}
             />
           )}

@@ -1,17 +1,19 @@
 'use client'
 
 import { Button, ChoiceCard } from '@/components/ui'
-import { Briefcase, GraduationCap, ArrowLeft } from 'lucide-react'
+import { Briefcase, GraduationCap, HelpCircle, ArrowLeft } from 'lucide-react'
 
 interface RoleSelectionStepProps {
   onSelectEmployee: () => void
   onSelectStudent: () => void
+  onSelectUnsure: () => void
   onBack: () => void
 }
 
 export function RoleSelectionStep({
   onSelectEmployee,
   onSelectStudent,
+  onSelectUnsure,
   onBack,
 }: RoleSelectionStepProps) {
   return (
@@ -36,10 +38,18 @@ export function RoleSelectionStep({
 
         <ChoiceCard
           title="Personal / Class Project"
-          description="I'm working on this for a class assignment or as a personal project using my own resources. I am not being paid by the university for this work and it's not part of a funded research project."
+          description="I'm working on this for a class assignment or as a personal project using my own resources. I am not being paid by the university for this work and it's not part of a university sponsored project."
           icon={GraduationCap}
           onClick={onSelectStudent}
           variant="highlight"
+        />
+
+        <ChoiceCard
+          title="I'm Not Sure"
+          description="I'm uncertain whether this is a university project or personal work. I'd like to speak with someone who can help me determine the right path."
+          icon={HelpCircle}
+          onClick={onSelectUnsure}
+          variant="warning"
         />
       </div>
 

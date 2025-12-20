@@ -34,7 +34,7 @@ export function StudentOwnershipStep({ onOwnsIP, onUniversityIP, onBack }: Stude
       <div className="space-y-4 mb-8">
         <ChoiceCard
           title="I Own This Code"
-          description="This is my personal project or class assignment. I am not being paid by the university for this work, it's not part of a funded research project, and I'm not using special university resources unavailable to other students."
+          description="This is my personal project or class assignment. I am not being paid by the university for this work, it's not part of a university sponsored project, and I'm not using special university resources unavailable to other students."
           icon={UserCheck}
           onClick={onOwnsIP}
           variant="highlight"
@@ -42,7 +42,7 @@ export function StudentOwnershipStep({ onOwnsIP, onUniversityIP, onBack }: Stude
 
         <ChoiceCard
           title="University is the IP Steward"
-          description="I created this while being paid by the university, as part of a funded research project, or while using access to special university resources not available to the general student body."
+          description="I created this while being paid by the university, as part of a university sponsored project, or while using access to special university resources not available to the general student body."
           icon={Briefcase}
           onClick={onUniversityIP}
           variant="default"

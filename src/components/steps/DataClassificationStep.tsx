@@ -1,7 +1,7 @@
 'use client'
 
 import { Button, ChoiceCard, Alert, AlertTitle, AlertDescription } from '@/components/ui'
-import { Globe, Lock, ShieldAlert, ArrowLeft } from 'lucide-react'
+import { Globe, Lock, ShieldAlert, ArrowLeft, ExternalLink } from 'lucide-react'
 
 interface DataClassificationStepProps {
   onSelectPublic: () => void
@@ -34,6 +34,21 @@ export function DataClassificationStep({
           Even in private repositories, confidential or restricted data must never
           be stored on GitHub. There is no formal confidentiality agreement between
           your institution and GitHub.
+        </AlertDescription>
+      </Alert>
+
+      <Alert variant="info" className="mb-6">
+        <AlertDescription>
+          <strong>Tip:</strong> Not sure how to classify your data? See{' '}
+          <a
+            href="https://security.university.edu/policies-and-rules"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-stratosphere hover:underline font-medium"
+          >
+            University Data Management, Classification, and Incident Response
+            <ExternalLink className="h-3 w-3" />
+          </a>
         </AlertDescription>
       </Alert>
 

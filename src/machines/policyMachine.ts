@@ -20,6 +20,7 @@ export type PolicyEvent =
   | { type: 'START' }
   | { type: 'SELECT_EMPLOYEE' }
   | { type: 'SELECT_STUDENT' }
+  | { type: 'SELECT_UNSURE' }
   | { type: 'DATA_PUBLIC' }
   | { type: 'DATA_CONFIDENTIAL' }
   | { type: 'DATA_RESTRICTED' }
@@ -147,7 +148,13 @@ export const policyMachine = setup({
           target: 'student_ownership',
           actions: 'setStudent',
         },
+        SELECT_UNSURE: 'contact_help',
         BACK: 'welcome',
+      },
+    },
+    contact_help: {
+      on: {
+        BACK: 'role_selection',
       },
     },
     // Employee/IP Steward Path
