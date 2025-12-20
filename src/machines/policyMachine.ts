@@ -132,6 +132,12 @@ export const policyMachine = setup({
   id: 'policyMachine',
   initial: 'welcome',
   context: initialContext,
+  on: {
+    RESTART: {
+      target: '.welcome',
+      actions: 'resetContext',
+    },
+  },
   states: {
     welcome: {
       on: {

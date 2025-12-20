@@ -37,21 +37,6 @@ export function DataClassificationStep({
         </AlertDescription>
       </Alert>
 
-      <Alert variant="info" className="mb-6">
-        <AlertDescription>
-          <strong>Tip:</strong> Not sure how to classify your data? See{' '}
-          <a
-            href="https://security.university.edu/policies-and-rules"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-stratosphere hover:underline font-medium"
-          >
-            University Data Management, Classification, and Incident Response
-            <ExternalLink className="h-3 w-3" />
-          </a>
-        </AlertDescription>
-      </Alert>
-
       <div className="space-y-4 mb-8">
         <ChoiceCard
           title="Public Data Only"
@@ -77,6 +62,21 @@ export function DataClassificationStep({
           variant="danger"
         />
       </div>
+
+      <Alert variant="info" className="mb-8">
+        <AlertDescription>
+          <strong>Tip:</strong> Not sure how to classify your data? See{' '}
+          <a
+            href="https://security.university.edu/policies-and-rules"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-stratosphere hover:underline font-medium"
+          >
+            University Data Management, Classification, and Incident Response
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        </AlertDescription>
+      </Alert>
 
       <div className="flex justify-start">
         <Button variant="ghost" onClick={onBack} className="gap-2">

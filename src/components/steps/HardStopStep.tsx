@@ -69,16 +69,6 @@ export function HardStopStep({ reason, onBack, onRestart }: HardStopStepProps) {
                 reconsidering GitHub.
               </span>
             </li>
-            <li className="flex items-start gap-3">
-              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-100 text-primary text-sm font-medium flex items-center justify-center">
-                3
-              </span>
-              <span>
-                <strong>Use institutional alternatives.</strong> Contact your IT
-                department about internal Git hosting options for sensitive
-                projects.
-              </span>
-            </li>
           </ul>
         </CardContent>
       </Card>
