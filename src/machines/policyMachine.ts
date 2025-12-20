@@ -277,7 +277,6 @@ export const policyMachine = setup({
       },
     },
     license_output: {
-      type: 'final',
       on: {
         RESTART: {
           target: 'welcome',
@@ -315,7 +314,6 @@ export const policyMachine = setup({
       },
     },
     student_complete: {
-      type: 'final',
       on: {
         RESTART: {
           target: 'welcome',
