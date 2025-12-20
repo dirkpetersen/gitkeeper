@@ -4,6 +4,10 @@
 
 **GitKeeper** is an interactive decision support tool designed to guide University students, faculty, and staff through the labyrinth of export controls, IP evaluation, data classification, and GitHub policies.
 
+
+<img width="788" height="875" alt="image" src="https://github.com/user-attachments/assets/2a5e486e-9ff1-4466-956e-d3dc757e4a41" />
+
+
 It turns a 10-page guidance document (Version 3) into a simple, click-through wizard that tells you exactly what to do, which license to pick, and whether you need to talk to a lawyer before pushing `git push origin main`.
 
 ---
