@@ -86,6 +86,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BEDROCK_AWS_SECRET_ACCESS_KEY }}
           AWS_REGION: us-west-2
           CLAUDE_CODE_USE_BEDROCK: 1
+          CLAUDE_FIX_MODEL: ${{ vars.CLAUDE_FIX_MODEL || 'opus' }}
         run: |
           cat > /tmp/fix-prompt.md <<'PROMPT_EOF'
           # Fix GitHub Issue
@@ -106,7 +107,7 @@ jobs:
           PROMPT_EOF
 
           # Run Claude Code with stdin in fully automated mode
-          cat /tmp/fix-prompt.md | claude --dangerously-skip-permissions
+          cat /tmp/fix-prompt.md | claude --dangerously-skip-permissions --model ${CLAUDE_FIX_MODEL}
 
       - name: Check for changes
         id: changes
