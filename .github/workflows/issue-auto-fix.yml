@@ -172,10 +172,10 @@ jobs:
 
       # ============================================================
       # AUTO-MERGE FEATURE
-      # To disable auto-merge, comment out or remove this entire step
+      # To enable auto-merge, set repository variable ISSUE_AUTO_FIX_MERGE=yes
       # ============================================================
       - name: Auto-merge Pull Request
-        if: steps.changes.outputs.HAS_CHANGES == 'true'
+        if: steps.changes.outputs.HAS_CHANGES == 'true' && vars.ISSUE_AUTO_FIX_MERGE == 'yes'
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
