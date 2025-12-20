@@ -334,6 +334,7 @@ export function Wizard() {
             <LicenseOutputStep
               licenseType={effectiveContext.selectedLicense || 'MIT'}
               onRestart={handleRestart}
+              onBack={() => send({ type: 'BACK' })}
             />
           )}
 
@@ -350,6 +351,7 @@ export function Wizard() {
             <LicenseOutputStep
               licenseType={effectiveContext.selectedLicense || 'MIT'}
               onRestart={handleRestart}
+              onBack={() => send({ type: 'BACK' })}
             />
           )}
 
@@ -381,6 +383,7 @@ export function Wizard() {
               licenseType={effectiveContext.selectedLicense || 'MIT'}
               isStudentPath={true}
               onRestart={handleRestart}
+              onBack={() => send({ type: 'BACK' })}
             />
           )}
         </div>

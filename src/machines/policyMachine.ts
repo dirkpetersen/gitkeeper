@@ -282,6 +282,7 @@ export const policyMachine = setup({
           target: 'welcome',
           actions: 'resetContext',
         },
+        BACK: 'license_selection_public',
       },
     },
     // Student Path
@@ -319,6 +320,7 @@ export const policyMachine = setup({
           target: 'welcome',
           actions: 'resetContext',
         },
+        BACK: 'student_license_choice',
       },
     },
   },

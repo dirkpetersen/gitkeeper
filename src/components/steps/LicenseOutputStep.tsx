@@ -1,7 +1,7 @@
 'use client'
 
 import { Button, Card, CardContent, Alert, AlertTitle, AlertDescription, CodeBlock } from '@/components/ui'
-import { CheckCircle, RotateCcw, FileText, Copy, Download, ExternalLink } from 'lucide-react'
+import { CheckCircle, RotateCcw, FileText, Copy, Download, ExternalLink, ArrowLeft } from 'lucide-react'
 import { generateLicense } from '@/lib/generateLicense'
 import type { LicenseType } from '@/types'
 import { LICENSE_OPTIONS } from '@/config/constants'
@@ -12,6 +12,7 @@ interface LicenseOutputStepProps {
   contributors?: string[]
   isStudentPath?: boolean
   onRestart: () => void
+  onBack?: () => void
 }
 
 export function LicenseOutputStep({
@@ -20,6 +21,7 @@ export function LicenseOutputStep({
   contributors,
   isStudentPath,
   onRestart,
+  onBack,
 }: LicenseOutputStepProps) {
   const license = generateLicense(licenseType, { projectName, contributors })
   const licenseInfo = LICENSE_OPTIONS[licenseType]
@@ -130,7 +132,13 @@ export function LicenseOutputStep({
         </Alert>
       )}
 
-      <div className="flex justify-center">
+      <div className="flex justify-center gap-4">
+        {onBack && (
+          <Button variant="ghost" onClick={onBack} className="gap-2">
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </Button>
+        )}
         <Button variant="outline" onClick={onRestart} className="gap-2">
           <RotateCcw className="h-4 w-4" />
           Start Over
@@ -205,6 +213,10 @@ export function ProprietaryLicenseOutput({ onRestart, onBack }: ProprietaryLicen
       </Card>
 
       <div className="flex justify-center gap-4">
+        <Button variant="ghost" onClick={onBack} className="gap-2">
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </Button>
         <Button variant="outline" onClick={onRestart} className="gap-2">
           <RotateCcw className="h-4 w-4" />
           Start Over
