@@ -39,9 +39,9 @@ export function loadWizardState(): PersistedState | null {
 
     const data: PersistedState = JSON.parse(stored)
 
-    // Expire after 7 days
-    const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000
-    if (Date.now() - data.timestamp > SEVEN_DAYS) {
+    // Expire after 30 days
+    const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000
+    if (Date.now() - data.timestamp > THIRTY_DAYS) {
       clearWizardState()
       return null
     }
