@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useMachine } from '@xstate/react'
-import { policyMachine } from '@/machines/policyMachine'
+import { policyMachine, initialContext } from '@/machines/policyMachine'
+import type { PolicyContext } from '@/machines/policyMachine'
 import {
   WelcomeStep,
   RoleSelectionStep,
@@ -21,6 +23,11 @@ import {
   ProprietaryLicenseOutput,
 } from '@/components/steps'
 import { Stepper } from '@/components/ui'
+import {
+  saveWizardState,
+  loadWizardState,
+  clearWizardState,
+} from '@/lib/usePersistedState'
 
 const EMPLOYEE_STEPS = [
   { id: 'data', title: 'Data Check' },
@@ -59,21 +66,92 @@ function getStudentStepIndex(state: string): number {
   return 0
 }
 
+// Valid states that can be restored
+const VALID_STATES = [
+  'welcome',
+  'role_selection',
+  'contact_help',
+  'data_classification',
+  'hard_stop',
+  'intent_check',
+  'step1_consult',
+  'step2_disclosure',
+  'step3_review',
+  'hard_stop_security',
+  'step4_approval',
+  'step5_release',
+  'license_selection_public',
+  'license_selection_proprietary',
+  'license_output',
+  'student_ownership',
+  'student_career',
+  'student_license_choice',
+  'student_complete',
+]
+
 export function Wizard() {
   const [state, send] = useMachine(policyMachine)
+  const [isRestoring, setIsRestoring] = useState(true)
+  const [restoredState, setRestoredState] = useState<string | null>(null)
+  const [restoredContext, setRestoredContext] = useState<PolicyContext | null>(null)
 
-  const currentState = state.value as string
-  const context = state.context
+  // Load saved state on mount
+  useEffect(() => {
+    const saved = loadWizardState()
+    if (saved && VALID_STATES.includes(saved.currentState)) {
+      setRestoredState(saved.currentState)
+      setRestoredContext(saved.context)
+    }
+    setIsRestoring(false)
+  }, [])
+
+  // Get the effective current state and context
+  // Use restored state if available and machine is still at welcome
+  const effectiveState = (restoredState && state.value === 'welcome') ? restoredState : state.value as string
+  const effectiveContext = (restoredContext && state.value === 'welcome') ? restoredContext : state.context
+
+  // Save state whenever it changes (but not for welcome or final states)
+  useEffect(() => {
+    if (isRestoring) return
+
+    const currentState = state.value as string
+
+    // Don't save welcome state or completed states
+    if (currentState === 'welcome') {
+      clearWizardState()
+      return
+    }
+
+    // Save the current state
+    saveWizardState(currentState, state.context)
+  }, [state.value, state.context, isRestoring])
+
+  // Handle restart - clear saved state
+  const handleRestart = () => {
+    clearWizardState()
+    setRestoredState(null)
+    setRestoredContext(null)
+    send({ type: 'RESTART' })
+  }
 
   // Determine which stepper to show based on user role
   const showStepper =
-    context.userRole !== null &&
-    currentState !== 'welcome' &&
-    currentState !== 'role_selection' &&
-    currentState !== 'hard_stop'
+    effectiveContext.userRole !== null &&
+    effectiveState !== 'welcome' &&
+    effectiveState !== 'role_selection' &&
+    effectiveState !== 'hard_stop'
 
-  const isEmployeePath = context.userRole === 'employee'
-  const isStudentPath = context.userRole === 'student' && context.studentUnderstandsOwnership
+  const isEmployeePath = effectiveContext.userRole === 'employee'
+  const isStudentPath = effectiveContext.userRole === 'student' && effectiveContext.studentUnderstandsOwnership
+
+  // Show loading state while restoring
+  if (isRestoring) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-off-white to-white flex items-center justify-center">
+        <div className="text-body">Loading...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-off-white to-white">
@@ -101,9 +179,9 @@ export function Wizard() {
               <p className="text-xs text-white/70">IP & GitHub Guidance Wizard</p>
             </div>
           </div>
-          {currentState !== 'welcome' && (
+          {effectiveState !== 'welcome' && (
             <button
-              onClick={() => send({ type: 'RESTART' })}
+              onClick={handleRestart}
               className="text-sm text-white/70 hover:text-white transition-colors"
             >
               Start Over
@@ -119,13 +197,13 @@ export function Wizard() {
             {isEmployeePath && !isStudentPath && (
               <Stepper
                 steps={EMPLOYEE_STEPS}
-                currentStep={getEmployeeStepIndex(currentState)}
+                currentStep={getEmployeeStepIndex(effectiveState)}
               />
             )}
             {isStudentPath && (
               <Stepper
                 steps={STUDENT_STEPS}
-                currentStep={getStudentStepIndex(currentState)}
+                currentStep={getStudentStepIndex(effectiveState)}
               />
             )}
           </div>
@@ -136,29 +214,49 @@ export function Wizard() {
       <main className="py-12 px-6">
         <div className="max-w-6xl mx-auto">
           {/* Welcome */}
-          {currentState === 'welcome' && (
-            <WelcomeStep onStart={() => send({ type: 'START' })} />
+          {effectiveState === 'welcome' && (
+            <WelcomeStep onStart={() => {
+              setRestoredState(null)
+              setRestoredContext(null)
+              send({ type: 'START' })
+            }} />
           )}
 
           {/* Role Selection */}
-          {currentState === 'role_selection' && (
+          {effectiveState === 'role_selection' && (
             <RoleSelectionStep
-              onSelectEmployee={() => send({ type: 'SELECT_EMPLOYEE' })}
-              onSelectStudent={() => send({ type: 'SELECT_STUDENT' })}
-              onSelectUnsure={() => send({ type: 'SELECT_UNSURE' })}
-              onBack={() => send({ type: 'BACK' })}
+              onSelectEmployee={() => {
+                setRestoredState(null)
+                setRestoredContext(null)
+                send({ type: 'SELECT_EMPLOYEE' })
+              }}
+              onSelectStudent={() => {
+                setRestoredState(null)
+                setRestoredContext(null)
+                send({ type: 'SELECT_STUDENT' })
+              }}
+              onSelectUnsure={() => {
+                setRestoredState(null)
+                setRestoredContext(null)
+                send({ type: 'SELECT_UNSURE' })
+              }}
+              onBack={() => {
+                setRestoredState(null)
+                setRestoredContext(null)
+                send({ type: 'BACK' })
+              }}
             />
           )}
 
           {/* Contact Help */}
-          {currentState === 'contact_help' && (
+          {effectiveState === 'contact_help' && (
             <ContactStep
               onBack={() => send({ type: 'BACK' })}
             />
           )}
 
           {/* Data Classification */}
-          {currentState === 'data_classification' && (
+          {effectiveState === 'data_classification' && (
             <DataClassificationStep
               onSelectPublic={() => send({ type: 'DATA_PUBLIC' })}
               onSelectConfidential={() => send({ type: 'DATA_CONFIDENTIAL' })}
@@ -168,25 +266,25 @@ export function Wizard() {
           )}
 
           {/* Hard Stop - Data Classification */}
-          {currentState === 'hard_stop' && (
+          {effectiveState === 'hard_stop' && (
             <HardStopStep
-              reason={context.dataClassification === 'restricted' ? 'restricted' : 'confidential'}
+              reason={effectiveContext.dataClassification === 'restricted' ? 'restricted' : 'confidential'}
               onBack={() => send({ type: 'BACK' })}
-              onRestart={() => send({ type: 'RESTART' })}
+              onRestart={handleRestart}
             />
           )}
 
           {/* Hard Stop - Security */}
-          {currentState === 'hard_stop_security' && (
+          {effectiveState === 'hard_stop_security' && (
             <HardStopStep
               reason="security"
               onBack={() => send({ type: 'BACK' })}
-              onRestart={() => send({ type: 'RESTART' })}
+              onRestart={handleRestart}
             />
           )}
 
           {/* Intent Check */}
-          {currentState === 'intent_check' && (
+          {effectiveState === 'intent_check' && (
             <IntentCheckStep
               onSelectPrivate={() => send({ type: 'INTENT_PRIVATE' })}
               onSelectPublic={() => send({ type: 'INTENT_PUBLIC' })}
@@ -195,21 +293,21 @@ export function Wizard() {
           )}
 
           {/* 5-Step Process */}
-          {currentState === 'step1_consult' && (
+          {effectiveState === 'step1_consult' && (
             <Step1Consult
               onComplete={() => send({ type: 'COMPLETE_CONSULTATION' })}
               onBack={() => send({ type: 'BACK' })}
             />
           )}
 
-          {currentState === 'step2_disclosure' && (
+          {effectiveState === 'step2_disclosure' && (
             <Step2Disclosure
               onComplete={() => send({ type: 'COMPLETE_DISCLOSURE' })}
               onBack={() => send({ type: 'BACK' })}
             />
           )}
 
-          {currentState === 'step3_review' && (
+          {effectiveState === 'step3_review' && (
             <Step3Review
               onSecurityClear={() => send({ type: 'SECURITY_CLEAR' })}
               onSecurityFailed={() => send({ type: 'SECURITY_FAILED' })}
@@ -217,14 +315,14 @@ export function Wizard() {
             />
           )}
 
-          {currentState === 'step4_approval' && (
+          {effectiveState === 'step4_approval' && (
             <Step4Approval
               onComplete={() => send({ type: 'RECEIVE_APPROVAL' })}
               onBack={() => send({ type: 'BACK' })}
             />
           )}
 
-          {currentState === 'step5_release' && (
+          {effectiveState === 'step5_release' && (
             <Step5Release
               onSelectLicense={(license) => send({ type: 'SELECT_LICENSE', license })}
               onBack={() => send({ type: 'BACK' })}
@@ -232,31 +330,31 @@ export function Wizard() {
           )}
 
           {/* License Selection - Public */}
-          {currentState === 'license_selection_public' && (
+          {effectiveState === 'license_selection_public' && (
             <LicenseOutputStep
-              licenseType={context.selectedLicense || 'MIT'}
-              onRestart={() => send({ type: 'RESTART' })}
+              licenseType={effectiveContext.selectedLicense || 'MIT'}
+              onRestart={handleRestart}
             />
           )}
 
           {/* License Selection - Proprietary */}
-          {currentState === 'license_selection_proprietary' && (
+          {effectiveState === 'license_selection_proprietary' && (
             <ProprietaryLicenseOutput
-              onRestart={() => send({ type: 'RESTART' })}
+              onRestart={handleRestart}
               onBack={() => send({ type: 'BACK' })}
             />
           )}
 
           {/* License Output */}
-          {currentState === 'license_output' && (
+          {effectiveState === 'license_output' && (
             <LicenseOutputStep
-              licenseType={context.selectedLicense || 'MIT'}
-              onRestart={() => send({ type: 'RESTART' })}
+              licenseType={effectiveContext.selectedLicense || 'MIT'}
+              onRestart={handleRestart}
             />
           )}
 
           {/* Student Path */}
-          {currentState === 'student_ownership' && (
+          {effectiveState === 'student_ownership' && (
             <StudentOwnershipStep
               onOwnsIP={() => send({ type: 'STUDENT_OWNS_IP' })}
               onUniversityIP={() => send({ type: 'STUDENT_UNIVERSITY_IP' })}
@@ -264,25 +362,25 @@ export function Wizard() {
             />
           )}
 
-          {currentState === 'student_career' && (
+          {effectiveState === 'student_career' && (
             <StudentCareerStep
               onContinue={() => send({ type: 'STUDENT_CONTINUE' })}
               onBack={() => send({ type: 'BACK' })}
             />
           )}
 
-          {currentState === 'student_license_choice' && (
+          {effectiveState === 'student_license_choice' && (
             <StudentLicenseStep
               onSelectLicense={(license) => send({ type: 'SELECT_LICENSE', license })}
               onBack={() => send({ type: 'BACK' })}
             />
           )}
 
-          {currentState === 'student_complete' && (
+          {effectiveState === 'student_complete' && (
             <LicenseOutputStep
-              licenseType={context.selectedLicense || 'MIT'}
+              licenseType={effectiveContext.selectedLicense || 'MIT'}
               isStudentPath={true}
-              onRestart={() => send({ type: 'RESTART' })}
+              onRestart={handleRestart}
             />
           )}
         </div>
@@ -296,6 +394,17 @@ export function Wizard() {
           </p>
           <p className="mt-1">
             For questions, contact your IP and Licensing Department.
+          </p>
+          <p className="mt-1">
+            Please suggest improvements and report issues{' '}
+            <a
+              href="https://github.com/dirkpetersen/gitkeeper/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white hover:underline"
+            >
+              here
+            </a>.
           </p>
         </div>
       </footer>

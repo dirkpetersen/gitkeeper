@@ -43,7 +43,7 @@ export type PolicyEvent =
   | { type: 'SET_PII'; hasPII: boolean }
   | { type: 'SET_RESTRICTED_DATA'; hasRestrictedData: boolean }
 
-const initialContext: PolicyContext = {
+export const initialContext: PolicyContext = {
   userRole: null,
   dataClassification: null,
   projectIntent: null,
